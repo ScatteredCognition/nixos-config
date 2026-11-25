@@ -21,7 +21,7 @@
     home.stateVersion = "26.05";
     home.packages = [
       pkgs.syncthing
-      pkgs.syncthingtray-minimal
+      # pkgs.syncthingtray-minimal
     ];
     services.syncthing.enable = true;
   };
