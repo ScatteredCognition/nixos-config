@@ -19,6 +19,10 @@
 
   home-manager.users.faeizmahrus = {
     home.stateVersion = "26.05";
+    home.packages = [
+      pkgs.syncthing
+      pkgs.syncthingtray-minimal
+    ];
     services.syncthing.enable = true;
   };
 }
