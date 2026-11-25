@@ -16,4 +16,9 @@
     # User shell
     shell = pkgs.fish;
   };
+
+  home-manager.users.faeizmahrus = {
+    home.stateVersion = "26.05";
+    services.syncthing.enable = true;
+  };
 }

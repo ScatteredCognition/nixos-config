@@ -14,6 +14,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # home-manager
+    home-manager = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # disko
     disko = {
       url = "github:nix-community/disko";
@@ -65,6 +71,13 @@
         # dirty cache writeback fix
         ./misc/fixes/disk-writeback-fix.nix
         ./misc/tweaks/karg-tweaks.nix
+
+        # home-manager module
+        inputs.home-manager.nixosModules.home-manager
+        {
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true; # Optional
+        }
       ];
 
       # base-desktop
