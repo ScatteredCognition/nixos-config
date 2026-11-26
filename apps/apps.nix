@@ -45,7 +45,7 @@
 
     # Wine
     ++ [
-      pkgs.wineWow64Packages.stable
+      pkgs.wineWow64Packages.staging
       pkgs.winetricks
     ]
 
