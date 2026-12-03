@@ -110,7 +110,7 @@
     # OCI-container support
     containers = {
       enable = true;
-      registries.search = [
+      registries.settings.unqualified-search-registries = [
         "docker.io"
         "quay.io"
         "ghcr.io"

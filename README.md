@@ -1,15 +1,16 @@
 # nixos-config
-**Last edited: 23-10-2026**
-**Last update commit:** `796ec42`
+**Last edited: 02-12-2026**
+**Last update commit:** `0bd7ab4`
 
 Declarative, flake-driven NixOS configuration built with a **"Fork & Adapt"** architecture. One flake builds every variant: headless (`nogui`) or desktop (GNOME / KDE Plasma 6 / COSMIC), tailored for daily-driver hardware (currently a Dell Latitude 3530) while providing clean, modular templates for adding any PC, laptop, or virtual machine.
 
-- **Channel:** `nixos-26.05`
-- **Kernel:** Linux LTS (`pkgs.linuxPackages`) by default
+- **Channel:** `nixos-26.11` (with `home-manager` `release-26.11`)
+- **Kernel:** Latest mainline Linux (`pkgs.linuxPackages_latest`) by default, with a `linux-lts` (`pkgs.linuxPackages`) boot specialisation fallback
 - **Bootloader:** Limine with Secure Boot signing and automatic `sbctl` key management
+- **Privilege escalation:** `run0` (with `sudo` shim and persistent auth) replacing `sudo`
 - **Disk:** disko-managed GPT → LUKS → btrfs (`@root`, `@home`, `@nix`), optional TPM2 auto-unlock
 - **Maintenance:** Automatic weekly `fstrim` and btrfs scrub
-- **Flake apps:** Zen Browser, nix-gaming (wine-tkg), Google Antigravity, and nixos-hardware (Dell Latitude 3530)
+- **Flake inputs:** `nixpkgs` (`nixos-26.11`), `nixos-hardware` (Dell Latitude 3530), `home-manager` (`release-26.11`), `disko`, and `nix-flatpak`
 
 ---
 
@@ -28,15 +29,15 @@ The codebase is partitioned into strictly decoupled layers. Never breach these a
   - Contains desktop environments (`gnome-desktop.nix`, `kde-desktop.nix`, `cosmic-desktop.nix`), regional input methods (`lang-extra/`), and the hardware-agnostic GUI baseline (`base-desktop.nix`).
   - **Never** introduce hardware-specific assumptions (e.g. GPU drivers, Wi-Fi quirks) inside `desktop/`.
 - **`apps/` (User Applications & Services)**:
-  - Houses user-facing packages, container/VM tooling (Podman, Distrobox), background services (WARP, LocalSend), and custom feature toggles (`app-extras.nix`).
+  - Houses user-facing packages, container/VM tooling (Podman, Distrobox, VMware), background services (WARP, LocalSend, GPU Screen Recorder), Flatpak/AppImage support, firewall rules, and package overlays/fixes (`app-fixes.nix`).
 - **`system/` (Core System Baseline)**:
-  - Defines the core operating system baseline (Limine bootloader, Secure Boot, zram, TPM2, and Disko partition schema).
+  - Defines the core operating system baseline (Limine bootloader, Secure Boot, kernel + `linux-lts` specialisation, `run0`, fonts, zram, TPM2, and Disko partition schema).
   - Must remain completely **host-agnostic, desktop-agnostic, and user-agnostic**.
 - **`users/` (Declarative Identity Layer)**:
-  - Manages declarative user accounts (`services.userborn.enable = true;`, `users.mutableUsers = false;`). User profiles belong exclusively in `users/`.
+  - Manages declarative user accounts (`services.userborn.enable = true;`, `users.mutableUsers = false;`) and per-user Home Manager configurations. User profiles belong exclusively in `users/<name>/default.nix`.
 
 ### 2. Module & Option Conventions
-- **Feature Toggles**: Any optional feature, package group, or flake integration must be gated behind a `custom.*` option defined in [`apps/app-extras.nix`](file:///home/faeizmahrus/Projects/nixos-config/apps/app-extras.nix) using `lib.mkEnableOption` with sensible defaults.
+- **Package Overlays & Workarounds**: Upstream package workarounds and overlays (such as the Kdenlive GNOME wrapper, OnlyOffice font bind, and VMware `kmodigest` module signing fix) belong in [`apps/app-fixes.nix`](file:///home/faeizmahrus/Projects/nixos-config/apps/app-fixes.nix).
 - **Priority Management**: When setting baseline values in `system/` or `desktop/`, always wrap defaults with `lib.mkDefault` so device modules (`hw/device/<name>/default.nix`) can cleanly override options without triggering `conflicting definition values` errors.
 - **Storage / Disko Conventions**: Do not hardcode target block devices in [`system/disko.nix`](file:///home/faeizmahrus/Projects/nixos-config/system/disko.nix). The shared partition layout lives in `system/disko.nix`, while the target drive (`disko.devices.disk.main.device = "/dev/...";` or persistent `/dev/disk/by-id/...`) must always be declared in the per-device file `hw/device/<name>/default.nix`.
 
@@ -53,17 +54,17 @@ The codebase is partitioned into strictly decoupled layers. Never breach these a
 .
 ├── flake.nix                       # Flake inputs and Cartesian matrix composition
 ├── cp-hwconf.sh                    # Helper to copy hardware-configuration.nix into target device
+├── FONTS.md                        # Notes on font configuration and i18n font rendering
 ├── apps/                           # User-facing packages & services
-│   ├── default.nix                 #   Bundles apps.nix, app-fixes.nix, and app-extras.nix
-│   ├── apps.nix                    #   App suite, Podman/Flatpak/AppImage, WARP, LocalSend, dev tools
-│   ├── app-extras.nix              #   custom.* toggles + nix-gaming Cachix cache
-│   └── app-fixes.nix               #   Overlays/workarounds (Kdenlive crash fix, OnlyOffice font bind)
+│   ├── default.nix                 #   Bundles apps.nix and app-fixes.nix
+│   ├── apps.nix                    #   App suite, Wine staging, Podman/Distrobox/VMware, Flatpak/AppImage, WARP, LocalSend, firewall
+│   └── app-fixes.nix               #   Overlays/workarounds (Kdenlive crash fix, OnlyOffice font bind, VMware kmodigest fix)
 ├── desktop/                        # Desktop environments & desktop baseline
-│   ├── base-desktop.nix            #   Desktop-agnostic stack: PipeWire, Bluetooth, printing, Plymouth
-│   ├── gnome-desktop.nix           #   GNOME 48 + extensions, adw-gtk3, Mission Center, PeaZip
-│   ├── kde-desktop.nix             #   KDE Plasma 6, fcitx5, ksshaskpass
+│   ├── base-desktop.nix            #   Desktop-agnostic stack: PipeWire (+ pipewire.jack), Bluetooth, printing, Plymouth, input-remapper
+│   ├── gnome-desktop.nix           #   GNOME + extensions (incl. legacy GTK3 auto-switcher), adw-gtk3, Resources, Refine, PeaZip
+│   ├── kde-desktop.nix             #   KDE Plasma 6, plasma-login-manager, fcitx5, ksshaskpass
 │   ├── cosmic-desktop.nix          #   COSMIC desktop and greeter
-│   └── lang-extra/                 #   Extra language engines (Bangla IME / OpenBangla)
+│   └── lang-extra/                 #   Extra language engines (Bangla IME / OpenBangla & Bengali fonts)
 │       ├── default.nix
 │       └── bn_BD.nix
 ├── hw/                             # Hardware-specific modules
@@ -90,14 +91,16 @@ The codebase is partitioned into strictly decoupled layers. Never breach these a
 │       └── karg-tweaks.nix         #   Global kernel params (mitigations off, i915/iwlwifi power tuning)
 ├── system/                         # Core system configurations
 │   ├── default.nix                 #   Bundles base, disko, tpm2, and zram
-│   ├── base.nix                    #   Limine + Secure Boot, LTS kernel, Nix settings, fonts, scrub/trim
+│   ├── base.nix                    #   Limine + Secure Boot, latest kernel + linux-lts specialisation, run0, Nix settings, fonts, OOM, scrub/trim
 │   ├── disko.nix                   #   Declarative LUKS+Btrfs partition layout (DESTROYS target disk)
 │   ├── tpm2.nix                    #   TPM2 tooling & PKCS#11 environment
 │   └── zram.nix                    #   zram swap (zstd, 50% of RAM), no disk swap
 └── users/                          # User accounts & environment
     ├── default.nix                 #   Immutable user enforcement (services.userborn) & user imports
-    ├── faeizmahrus.nix             #   Primary workstation user (fish, CLI dev tools, Antigravity)
-    └── guest.nix                   #   Unprivileged guest account (empty password)
+    ├── faeizmahrus/
+    │   └── default.nix             #   Primary workstation user (fish, Home Manager, Syncthing)
+    └── guest/
+        └── default.nix             #   Unprivileged guest account (empty password)
 ```
 
 ---
@@ -108,10 +111,10 @@ The codebase is partitioned into strictly decoupled layers. Never breach these a
 
 | Component | Contents |
 |---|---|
-| `inputs` | `nixpkgs` (nixos-26.05), `nixos-hardware`, `disko`, `nix-flatpak`, `zen-browser-flake`, `nix-gaming`, `antigravity-nix` |
+| `inputs` | `nixpkgs` (`nixos-26.11`), `nixos-hardware`, `home-manager` (`release-26.11`), `disko`, `nix-flatpak` |
 | `hwModule` | Device modules (`generic`, `dell-l3530`, extra hardware modules like `extra`) |
 | `hostModule` | Complete host definitions combining `hwModule` components |
-| `baseModule` | Flake inputs + `system/` + `users/` + `misc/fixes/disk-writeback-fix.nix` + `misc/tweaks/karg-tweaks.nix` |
+| `baseModule` | `system/` + `users/` + `misc/fixes/disk-writeback-fix.nix` + `misc/tweaks/karg-tweaks.nix` + `home-manager` (`useGlobalPkgs`, `useUserPackages`) |
 | `desktopModule` | `commonDesktopModules` (`base-desktop.nix`, `lang-extra`, `apps/`, `usr-fix.nix`) + one DE module (`gnome`, `kde`, `cosmic`). `desktop` is an alias for `gnome`; `nogui` adds no desktop layer |
 | `nixosConfigurations` | Cartesian output generated across every `host` × `desktop` permutation |
 
@@ -143,9 +146,9 @@ User management is centralized under [`users/`](file:///home/faeizmahrus/Project
 
 To create your own user:
 
-1. **Create your user file** (e.g. `users/<yourname>.nix`):
+1. **Create your user directory & profile** (e.g. `users/<yourname>/default.nix`):
    ```nix
-   # users/alice.nix
+   # users/alice/default.nix
    { pkgs, lib, config, inputs, ... }:
 
    {
@@ -156,9 +159,12 @@ To create your own user:
 
        # Generate your hash with: mkpasswd -m yescrypt (or -m argon2id)
        initialHashedPassword = "$6$exampleHashHere...";
+     };
 
-       # Personal package overrides:
-       packages = [
+     # Optional Home Manager configuration:
+     home-manager.users.alice = {
+       home.stateVersion = "26.11";
+       home.packages = [
          pkgs.python3
          pkgs.nodejs
          pkgs.jq
@@ -168,7 +174,7 @@ To create your own user:
    ```
 
 2. **Register the user in `users/default.nix`**:
-   Replace `./faeizmahrus.nix` with `./<yourname>.nix`:
+   Replace `./faeizmahrus` with `./<yourname>`:
    ```nix
    # users/default.nix
    { ... }:
@@ -178,8 +184,8 @@ To create your own user:
      services.userborn.enable = true;
 
      imports = [
-       ./alice.nix    # Your new user profile
-       ./guest.nix    # Optional guest account
+       ./alice    # Your new user profile
+       ./guest    # Optional guest account
      ];
    }
    ```
@@ -283,18 +289,11 @@ Your new machine immediately inherits the entire Cartesian desktop family:
 
 ---
 
-## App Toggles & Extras
+## Ad-Hoc Apps, Home Manager & Overlays
 
-[`apps/app-extras.nix`](file:///home/faeizmahrus/Projects/nixos-config/apps/app-extras.nix) defines custom kill-switches (all default `true`), evaluated in `apps/apps.nix` and `users/`:
-
-| Option | When `true` | When `false` |
-|---|---|---|
-| `custom.zen-browser-flake.enable` | Zen Browser from upstream flake | `pkgs.firefox` fallback |
-| `custom.nix-gaming.enable` | `wine-tkg` + `winetricks-git` from nix-gaming, plus the `WINE_BIN` WoW64 detection fix | `pkgs.wineWow64Packages.staging` + `pkgs.winetricks` |
-| `custom.antigravity-nix.enable` | `google-antigravity-no-fhs` (with Chromium browser package) + `google-antigravity-cli` | Antigravity suite omitted |
-
-> [!NOTE]
-> **First-boot note (Cachix)**: On the very first rebuild with `nix-gaming`, set `custom.nix-gaming.enable = false`, rebuild and reboot so the Cachix substituter and public key from `apps/app-extras.nix` become active, then re-enable `true` and rebuild again. This prevents compiling `wine-tkg` locally from source.
+- **Minimal system app list**: [`apps/apps.nix`](file:///home/faeizmahrus/Projects/nixos-config/apps/apps.nix) installs a curated baseline of desktop applications, Flatpak (Flathub), AppImage (`gearlever` + `binfmt`), Podman/Distrobox, VMware Workstation, and Wine Staging.
+- **Per-user & ad-hoc packages**: Additional user-level or flake-based apps are managed via **Home Manager** (`users/<name>/default.nix`), Flatpak, Distrobox, or `nix profile add nixpkgs#<package>` (pass `--impure` and add `{ allowUnfree = true; }` to `~/.config/nixpkgs/config.nix` for unfree packages).
+- **Package fixes**: [`apps/app-fixes.nix`](file:///home/faeizmahrus/Projects/nixos-config/apps/app-fixes.nix) carries targeted overlays (Kdenlive GNOME wrapper, OnlyOffice `/usr/share/fonts` bind mount, and `kmodigest` `.ko.cer` generation for `vmware-modules` on NixOS 26.11).
 
 ---
 
@@ -457,7 +456,9 @@ sudo nixos-rebuild switch --flake .#dell-l3530-desktop
 *(Note: If you have untracked or uncommitted changes, use `--flake path:.#<target>` so Nix can read them).*
 
 ### Upgrading to a New NixOS Release
-1. Update `flake.nix`: `nixpkgs.url = "github:NixOS/nixpkgs/nixos-YY.MM";`
+1. Update `flake.nix`:
+   - `nixpkgs.url = "github:NixOS/nixpkgs/nixos-YY.MM";`
+   - `home-manager.url = "github:nix-community/home-manager/release-YY.MM";`
 2. Update flake inputs:
    ```sh
    nix flake update
@@ -466,4 +467,4 @@ sudo nixos-rebuild switch --flake .#dell-l3530-desktop
    ```sh
    nix flake check path:.
    ```
-4. Rebuild, verify, and bump `system.stateVersion` in `system/base.nix`.
+4. Rebuild and verify (`nixos-rebuild build --flake path:.#<host>-<variant>`). Keep `system.stateVersion` in `system/base.nix` and `home.stateVersion` in `users/<name>/default.nix` at the initial installation release unless intentionally migrating stateful data.

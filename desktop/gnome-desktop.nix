@@ -42,7 +42,7 @@
     gst-plugins-bad
     gst-plugins-ugly
     gst-libav
-    gst-vaapi
+    # gst-vaapi # Removed in 26.11
     gst-plugins-rs
   ])
 

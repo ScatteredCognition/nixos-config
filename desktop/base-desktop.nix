@@ -2,7 +2,7 @@
 
 # base.nix
 {
-  # pkgs,
+  pkgs,
   # config,
   # lib,
   ...
@@ -14,7 +14,6 @@
     plymouth.enable = true; # fancy shi
     # Hides kernel spam during boot for nice plymouth menu
     consoleLogLevel = 3;
-    initrd.verbose = false;
     kernelParams = [
       "quiet"
       "rd.udev.log_level=3"
@@ -52,6 +51,11 @@
     };
   };
 
+  # Since services.pipewire.jack.enable has been stripped in 26.11
+  environment.systemPackages = [
+    pkgs.pipewire.jack
+  ];
+
   # Desktop stuff
   ## rtkit helps pipewire latency
   security.rtkit.enable = true;
@@ -63,9 +67,7 @@
     pipewire = {
       enable = true;
       pulse.enable = true;
-      jack.enable = true;
       alsa.enable = true;
-      # alsa.support32Bit = true; # pulls in alot of 32bit deps
     };
     # Input remapper
     input-remapper = {

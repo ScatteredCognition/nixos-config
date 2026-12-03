@@ -39,5 +39,24 @@
         }
       );
     })
+
+    # Fix vmware-modules missing kmodigest .ko.cer certificates in NixOS 26.11
+    # nixpkgs aggregateModules merges <module>.ko.cer into modules.cer, but vmware-modules
+    # installs vmmon.ko / vmnet.ko directly without invoking Kbuild's cmd_sign (kmodigest).
+    (final: prev: {
+      kernelPackagesExtensions = (prev.kernelPackagesExtensions or [ ]) ++ [
+        (kfinal: kprev: {
+          vmware = kprev.vmware.overrideAttrs (old: {
+            postFixup = (old.postFixup or "") + ''
+              for mod in "$out"/lib/modules/*/misc/*.ko; do
+                if [ ! -e "$mod.cer" ]; then
+                  ${final.lib.getExe final.buildPackages.kmodigest} "$mod"
+                fi
+              done
+            '';
+          });
+        })
+      ];
+    })
   ];
 }
