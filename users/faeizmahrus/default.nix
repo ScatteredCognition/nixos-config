@@ -1,9 +1,9 @@
 # faeizmahrus.nix
 {
   pkgs,
-  lib,
-  config,
-  inputs,
+  # lib,
+  # config,
+  # inputs,
   ...
 }:
 

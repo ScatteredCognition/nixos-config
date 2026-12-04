@@ -81,7 +81,7 @@
   };
 
   # Locale stuff
-  time.timeZone = lib.mkDefault "Asia/Dhaka";
+  services.automatic-timezoned.enable = true; # Set timezone/data using geoclue2
   i18n = {
     defaultLocale = lib.mkDefault "en_US.UTF-8";
     extraLocales = [
@@ -203,7 +203,7 @@
     pkgs.home-manager
   ]
 
-  # Needed for lanzaboot
+  # Extras for EFI/Secureboot stuff
   ++ [
     pkgs.sbctl
     pkgs.e2fsprogs
