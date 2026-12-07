@@ -199,6 +199,7 @@
     pkgs.git
     pkgs.fastfetch
     pkgs.tree
+    pkgs.nh
     pkgs.nix-tree
     pkgs.home-manager
   ]
