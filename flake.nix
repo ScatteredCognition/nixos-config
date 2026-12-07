@@ -60,7 +60,7 @@
       # Hosts, devices to deploy on
       hostModule = {
         generic = hwModule.generic;
-        dell-l3530 = hwModule.dell-l3530 ++ hwModule.extra;
+        dell-l3530 = hwModule.dell-l3530;
       };
 
       # base
