@@ -31,6 +31,11 @@
       onlyoffice-desktopeditors = prev.buildFHSEnv (
         prev.onlyoffice-desktopeditors.passthru.args
         // {
+          extraBuildCommands = (prev.onlyoffice-desktopeditors.passthru.args.extraBuildCommands or "") +
+            ''
+            rm -rf usr/share/fonts
+            mkdir -p usr/share/fonts
+            '';
           extraBwrapArgs = (prev.onlyoffice-desktopeditors.passthru.args.extraBwrapArgs or [ ]) ++ [
             "--ro-bind"
             "/usr/share/fonts" # If you only enabled fontDir.enable = true; add /run/current-system/sw/share/X11/fonts instead
