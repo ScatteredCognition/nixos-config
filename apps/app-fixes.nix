@@ -31,10 +31,11 @@
       onlyoffice-desktopeditors = prev.buildFHSEnv (
         prev.onlyoffice-desktopeditors.passthru.args
         // {
-          extraBuildCommands = (prev.onlyoffice-desktopeditors.passthru.args.extraBuildCommands or "") +
-            ''
-            rm -rf usr/share/fonts
-            mkdir -p usr/share/fonts
+          extraBuildCommands =
+            (prev.onlyoffice-desktopeditors.passthru.args.extraBuildCommands or "")
+            + ''
+              rm -rf "$out/usr/share/fonts"
+              mkdir -p "$out/usr/share/fonts"
             '';
           extraBwrapArgs = (prev.onlyoffice-desktopeditors.passthru.args.extraBwrapArgs or [ ]) ++ [
             "--ro-bind"
