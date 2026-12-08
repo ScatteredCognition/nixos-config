@@ -69,9 +69,8 @@
         ./system # System + language stuff
         ./users # Users
 
-        # dirty cache writeback fix
-        ./misc/fixes/disk-writeback-fix.nix
-        ./misc/tweaks/karg-tweaks.nix
+        # misc stuff
+        ./misc
 
         # home-manager module
         inputs.home-manager.nixosModules.home-manager
