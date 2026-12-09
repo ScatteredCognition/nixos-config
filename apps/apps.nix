@@ -26,7 +26,7 @@
     # Creative apps
     ++ [
       pkgs.shotcut
-      pkgs.gimp-with-plugins
+      pkgs.krita
       pkgs.blender
     ]
 
