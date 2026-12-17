@@ -25,7 +25,7 @@
 
     # Creative apps
     ++ [
-      pkgs.shotcut
+      pkgs.kdenlive
       pkgs.krita
       pkgs.blender
     ]
