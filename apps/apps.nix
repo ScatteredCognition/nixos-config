@@ -25,7 +25,7 @@
 
     # Creative apps
     ++ [
-      pkgs.kdenlive
+      pkgs.kdePackages.kdenlive
       pkgs.krita
       pkgs.blender
     ]
