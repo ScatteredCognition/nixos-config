@@ -11,8 +11,10 @@
   # NixOS Version + allow unfree
   system.stateVersion = "26.05";
   nixpkgs.config.allowUnfree = true;
-  nix.registry.nixpkgs.flake = inputs.nixpkgs; # explicitly set nixpkgs to system nixpkgs
-  nix.settings = {
+  nix = {
+    registry.nixpkgs.flake = inputs.nixpkgs; # explicitly set nixpkgs to system nixpkgs
+    buildLogRetention = "30d";
+    settings = {
     keep-outputs = true; # keeps compiler etc build pre-requisites
     keep-derivations = true;
     auto-optimise-store = true;
@@ -23,6 +25,7 @@
       "nix-command"
       "flakes"
     ];
+  };
   };
 
   # linux-lts specialization
@@ -157,6 +160,13 @@
     interval = "weekly";
   };
 
+  # Btrfs inspection wrappers
+  programs.compsize.enable = lib.mkDefault true;
+  programs.btrfs-heatmap.enable = lib.mkDefault true;
+
+  # Unprivileged FUSE support across all targets (including *-nogui)
+  programs.fuse.enable = lib.mkDefault true;
+
   ## Clean /tmp on boot
   boot.tmp.cleanOnBoot = true;
 
@@ -193,6 +203,9 @@
     # zsh.enable = true; # why ship extra bloat
     # nix-ld.enable = true; # hacky but what can you do
   };
+
+  # Export XDG base directory env vars for CLI and GUI apps
+  xdg.directories.enable = lib.mkDefault true;
 
   # Extra programs to enable
   environment.systemPackages = [

@@ -26,26 +26,6 @@
       );
     })
 
-    # OnlyOffice font fix
-    (final: prev: {
-      onlyoffice-desktopeditors = prev.buildFHSEnv (
-        prev.onlyoffice-desktopeditors.passthru.args
-        // {
-          extraBuildCommands =
-            (prev.onlyoffice-desktopeditors.passthru.args.extraBuildCommands or "")
-            + ''
-              rm -rf "$out/usr/share/fonts"
-              mkdir -p "$out/usr/share/fonts"
-            '';
-          extraBwrapArgs = (prev.onlyoffice-desktopeditors.passthru.args.extraBwrapArgs or [ ]) ++ [
-            "--ro-bind"
-            "/usr/share/fonts" # If you only enabled fontDir.enable = true; add /run/current-system/sw/share/X11/fonts instead
-            "/usr/share/fonts"
-          ];
-        }
-      );
-    })
-
     # Fix vmware-modules missing kmodigest .ko.cer certificates in NixOS 26.11
     # nixpkgs aggregateModules merges <module>.ko.cer into modules.cer, but vmware-modules
     # installs vmmon.ko / vmnet.ko directly without invoking Kbuild's cmd_sign (kmodigest).

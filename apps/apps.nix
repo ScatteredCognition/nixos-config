@@ -33,7 +33,6 @@
     # Essentials + Emulation
     ++ [
       pkgs.zed-editor
-      pkgs.onlyoffice-desktopeditors
       pkgs.cine # VLC is glitchy and buggy
       pkgs.gpu-screen-recorder-gtk # reqires programs.gpu-screen-recorder.enable = true;
       pkgs.qbittorrent
@@ -89,6 +88,9 @@
       pkgs.aria2
       pkgs.android-tools
     ];
+
+  # OnlyOffice
+  programs.onlyoffice.enable = true;
 
   # GPU Screen Recorder
   programs.gpu-screen-recorder.enable = true;
@@ -152,10 +154,6 @@
 
   # Firewall config for apps
   networking.firewall = {
-    # Fixes Cloudflare WARP and multi-routing drops
-    # https://github.com/NixOS/nixpkgs/issues/504119
-    checkReversePath = lib.mkIf config.services.cloudflare-warp.enable "loose";
-
     # These interfaces will bypass the firewall entirely
     trustedInterfaces =
       # For Cloudflare WARP (unnecessary, still kept for easy revert)

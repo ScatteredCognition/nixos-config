@@ -49,7 +49,6 @@
   # Thumbnailing support (must be babysitted after each major upgrade)
   ++ [
     # Video thumbnailers
-    pkgs.gst-thumbnailers
     pkgs.ffmpeg-headless
     pkgs.ffmpegthumbnailer
 

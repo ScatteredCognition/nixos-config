@@ -1,4 +1,5 @@
 # hw/gpu/nvidia/nvidia.nix
+# NOTE: The configs under hw/gpu/nvidia/ are untested and vibe-coded as a placeholder.
 # Comprehensive NVIDIA GPU module with support for:
 # - Modern architectures (Turing, Ampere, Ada Lovelace, Blackwell)
 # - Legacy / Pre-Turing architectures (Pascal, Maxwell, Kepler)

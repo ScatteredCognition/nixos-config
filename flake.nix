@@ -7,7 +7,7 @@
   # Inputs
   inputs = {
     # NixOS
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
 
     # nixos-hardware
     nixos-hardware = {
@@ -87,7 +87,6 @@
             ./desktop/base-desktop.nix # base-desktop core
             ./desktop/lang-extra # extra language stuff
             ./apps # apps etc
-            ./misc/fixes/usr-fix.nix # usr fix
           ];
         in
         rec {
