@@ -1,7 +1,7 @@
 # gnome-desktop.nix
 {
   # config,
-  # lib,
+  lib,
   pkgs,
   ...
 }:
@@ -93,13 +93,13 @@
 
         # Default settings for extensions
         "org/gnome/shell/extensions/alphabetical-app-grid" = {
-          folder-order-position = "start";
-          sort-folder-contents = true;
+          folder-order-position = lib.gvariant.mkString "start";
+          sort-folder-contents = lib.gvariant.mkBoolean true;
         };
 
         "org/gnome/shell/extensions/appindicator" = {
-          icon-opacity = 255;
-          icon-saturation = 1.0;
+          icon-opacity = lib.gvariant.mkInt32 255;
+          icon-saturation = lib.gvariant.mkDouble 1.0;
         };
 
         # App drawer stuff
