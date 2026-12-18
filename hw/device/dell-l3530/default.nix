@@ -4,7 +4,7 @@
 
 {
   # Set hostname
-  networking.hostName = "dell-nixos";
+  networking.hostName = "dell-l3530-nixos";
 
   # Set root disk
   disko.devices.disk.main.device = "/dev/nvme0n1";
