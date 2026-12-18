@@ -34,48 +34,17 @@
     pkgs.gnomeExtensions.legacy-gtk3-theme-scheme-auto-switcher
   ]
 
-  # Grab Gst plugins (must be babysitted after each major upgrade)
-  ++ (with pkgs.gst_all_1; [
-    gstreamer
-    gst-plugins-base
-    gst-plugins-good
-    gst-plugins-bad
-    gst-plugins-ugly
-    gst-libav
-    # gst-vaapi # Removed in 26.11
-    gst-plugins-rs
-  ])
-
-  # Thumbnailing support (must be babysitted after each major upgrade)
+  # Extra thumbnailers (video/audio/image thumbnailing is handled by GNOME 51 defaults)
   ++ [
-    # Video thumbnailers
-    pkgs.ffmpeg-headless
-    pkgs.ffmpegthumbnailer
-
-    # Image thumbnailers
-    # gdj-pixbuf (old shi)
-    pkgs.gdk-pixbuf
-    pkgs.webp-pixbuf-loader
-    # glycin (new shi)
-    pkgs.libglycin
-    pkgs.glycin-loaders
-    # For heic/avif/jxl support
-    pkgs.libheif
-    pkgs.libjxl
-    pkgs.libavif
-
-    # Exe thumbnailers
-    pkgs.icoextract
-
-    # Epub/Mobi thumbnailers
-    pkgs.gnome-epub-thumbnailer
-
-    # Krita/ORA thumbnails
-    pkgs.gnome-kra-ora-thumbnailer
+    pkgs.icoextract # Exe thumbnailers
+    pkgs.gnome-epub-thumbnailer # Epub/Mobi thumbnailers
+    pkgs.gnome-kra-ora-thumbnailer # Krita/ORA thumbnails
   ]
 
   # Needed for Qt app theming
   # Got this info from NixOS Matrix
+  # NOTE: DO NOT replace this with NixOS's `qt = { enable = true; platformTheme = "gnome"; style = "adwaita"; };`
+  # — that was tested and breaks things; the qadwaita/qgnomeplatform packages here are intentionally kept as-is and work well.
   ++ [
     # Fixes the titlebars
     pkgs.qadwaitadecorations
@@ -96,14 +65,6 @@
     pkgs.refine
     pkgs.peazip
   ];
-
-  # workaround for NixOS not setting GST PATH variable
-  environment.sessionVariables = {
-    GST_PLUGIN_PATH = "/run/current-system/sw/lib/gstreamer-1.0/";
-  };
-
-  # workaround for showing fingerprint options in settings
-  services.desktopManager.gnome.sessionPath = [ pkgs.gdm ];
 
   # Enable the GNOME extensions ootb
   programs.dconf.profiles.user.databases = [
@@ -137,7 +98,7 @@
         };
 
         "org/gnome/shell/extensions/appindicator" = {
-          icon-opacity = 255.0;
+          icon-opacity = 255;
           icon-saturation = 1.0;
         };
 
