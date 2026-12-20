@@ -63,7 +63,7 @@
   ++ [
     pkgs.resources
     pkgs.refine
-    pkgs.peazip
+    pkgs.file-roller
   ];
 
   # Enable the GNOME extensions ootb
