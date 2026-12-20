@@ -161,12 +161,10 @@
     interval = "weekly";
   };
 
-  # Btrfs inspection wrappers
-  programs.compsize.enable = lib.mkDefault true;
-  programs.btrfs-heatmap.enable = lib.mkDefault true;
+  programs.compsize.enable = true;
 
   # Unprivileged FUSE support across all targets (including *-nogui)
-  programs.fuse.enable = lib.mkDefault true;
+  programs.fuse.enable = true;
 
   ## Clean /tmp on boot
   boot.tmp.cleanOnBoot = true;
@@ -206,7 +204,7 @@
   };
 
   # Export XDG base directory env vars for CLI and GUI apps
-  xdg.directories.enable = lib.mkDefault true;
+  xdg.directories.enable = true;
 
   # Extra programs to enable
   environment.systemPackages = [
