@@ -82,6 +82,7 @@
     hostName = lib.mkDefault config.system.nixos.distroId; # set this in ./misc/hw/<hardware_name>.nix
     networkmanager.enable = true;
   };
+  systemd.services.NetworkManager-wait-online.enable = false;
 
   # Locale stuff
   services.automatic-timezoned.enable = true; # Set timezone/data using geoclue2
