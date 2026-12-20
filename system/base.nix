@@ -167,7 +167,9 @@
   programs.fuse.enable = true;
 
   ## Clean /tmp on boot
-  boot.tmp.cleanOnBoot = true;
+  ## nvm we going with tmpfs
+  # boot.tmp.cleanOnBoot = true;
+  boot.tmp.useTmpfs = true;
 
   ## OOM shi
   ### Enable systemd-oomd
