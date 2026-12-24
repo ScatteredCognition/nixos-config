@@ -1,6 +1,7 @@
 # default.nix
 # Run sudo nixos-generate-config --show-hardware-config --no-filesystems > ./hardware-configuration.nix to update the hw config of this device
-{ config, ... }:
+{ # config,
+  ... }:
 
 {
   # Set hostname
