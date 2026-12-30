@@ -9,10 +9,22 @@
   };
 
   # Allow systemd-cryptsetup's tpm2-measure-pcr=yes to extend PCR 15 under Limine
-  # (upstream systemd-pcrextend.socket gates on ConditionSecurity=measured-os, which only systemd-stub UKIs set)
-  boot.initrd.systemd.sockets."systemd-pcrextend" =
+  # (upstream systemd-pcrextend.socket gates on ConditionSecurity=measured-os and
+  # systemd-cryptsetup skips volume-key measurement without systemd-stub unless SYSTEMD_FORCE_MEASURE=1)
+  boot.initrd.systemd =
     lib.mkIf (config.security.tpm2.enable && config.boot.initrd.systemd.tpm2.enable) {
-      before = [ "cryptsetup-pre.target" ];
-      unitConfig.ConditionSecurity = "";
+      sockets."systemd-pcrextend" = {
+        overrideStrategy = "asDropin";
+        before = [ "cryptsetup-pre.target" ];
+        unitConfig.ConditionSecurity = "";
+      };
+      services."systemd-pcrextend@" = {
+        overrideStrategy = "asDropin";
+        serviceConfig.Environment = "SYSTEMD_FORCE_MEASURE=1";
+      };
+      services."systemd-cryptsetup@cryptroot" = {
+        overrideStrategy = "asDropin";
+        serviceConfig.Environment = "SYSTEMD_FORCE_MEASURE=1";
+      };
     };
 }
