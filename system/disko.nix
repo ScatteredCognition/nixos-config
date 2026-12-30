@@ -1,6 +1,6 @@
 # disko.nix
 # sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- --mode destroy,format,mount ./disko.nix
-{ lib, inputs, ... }:
+{ config, lib, inputs, ... }:
 
 {
   imports = [ inputs.disko.nixosModules.disko ];
@@ -29,6 +29,13 @@
                 name = "cryptroot"; # becomes /dev/mapper/cryptroot
                 settings = {
                   allowDiscards = true; # forward TRIM to the SSD through LUKS
+                  crypttabExtraOpts = [ ] ++ # Extra crypttab stuff
+                    lib.optionals (config.security.tpm2.enable && config.boot.initrd.systemd.tpm2.enable) [
+                      # TPM2 PCR15 extend for LUKS autounlock
+                      "tpm2-device=auto"
+                      "tpm2-measure-pcr=yes"
+                      "token-timeout=3s"
+                    ];
                 };
                 content = {
                   type = "btrfs";
