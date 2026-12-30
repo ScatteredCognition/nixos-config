@@ -18,6 +18,7 @@
   };
 
   home-manager.users.faeizmahrus = {
+    imports = [ ./zed.nix ];
     home.stateVersion = "26.05";
     home.packages = [
       pkgs.syncthing
